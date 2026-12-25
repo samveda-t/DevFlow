@@ -1,0 +1,31 @@
+{
+  "name": "devflow",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/api", "apps/web", "packages/shared"],
+  "engines": { "node": ">=20.19.0" },
+  "overrides": {
+    "prisma": {
+      "@prisma/config": {
+        "deepmerge-ts": "8.0.2",
+        "effect": "3.22.1"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace=@devflow/api\" \"npm:dev --workspace=@devflow/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "dotenv -e .env -- npm run prisma:migrate --workspace=@devflow/api",
+    "db:deploy": "dotenv -e .env -- npm run prisma:deploy --workspace=@devflow/api",
+    "db:status": "dotenv -e .env -- npm run prisma:status --workspace=@devflow/api",
+    "db:validate": "dotenv -e .env -- npm run prisma:validate --workspace=@devflow/api",
+    "db:generate": "dotenv -e .env -- npm run prisma:generate --workspace=@devflow/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "dotenv-cli": "^8.0.0"
+  }
+}
